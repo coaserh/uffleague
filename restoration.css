@@ -1,0 +1,25 @@
+/* UFF restoration visual refresh — original layout, original branding. */
+:root { --bg:#f0f2f7; --cream-2:#e9edf5; --line:#dbe0ea; --ink:#19223d; --heading:#19223d; --muted:#59647b; --edge:#ccd4e3; --accent:#293a84; --accent-2:#4055ac; --radius:10px; }
+body,body.is-home { background:var(--bg); }
+.site-head,body.is-home .site-head { background:#18223f;color:#fff;border-bottom:3px solid #b82835; }
+.topnav a.active::after { background:#efc46d; }
+.site-head .head-login { border-color:#8390b6; }
+.brand img { border-radius:0;object-fit:contain; }
+.restore-banner { background:#fff4dc;border-bottom:1px solid #e2c785;color:#503910;font-size:12px; }
+.restore-banner>div { max-width:1400px;margin:auto;padding:9px 32px;display:flex;gap:12px;align-items:center; }
+.restore-banner strong { font-size:10px;letter-spacing:.08em;white-space:nowrap; }
+.restore-banner a { margin-left:auto;white-space:nowrap;font-weight:700;text-decoration:underline; }
+.card,.ps-card,.player-section,.table-card { border-color:var(--line);box-shadow:0 2px 8px #17213d0a; }
+.home { --hx-bg:#f0f2f7;--hx-panel:#fff;--hx-panel-2:#f3f5f9;--hx-line:#dbe0ea;--hx-ink:#19223d;--hx-muted:#59647b;--hx-accent:#293a84; }
+.team-page { --hx-panel:#fff;--hx-panel-2:#f3f5f9;--hx-line:#dbe0ea;--hx-ink:#19223d;--hx-muted:#59647b; }
+table.standings th { background:#eef1f7; }
+table.standings tr:hover td { background:#f5f7fc; }
+.menu-panel { color:#19223d;background:#fff; }
+.menu-grid a {color:#19223d;}
+.menu-grid a.active {color:white;}
+.menu-foot {color:#59647b;}
+.hx-hero {border-bottom:1px solid #dbe0ea;}
+.hx-slide--brand,.hx-slide--bowl,.hx-slide--awards {background:linear-gradient(110deg,#fbfaf6 0%,#f1eee4 60%,#e1d9c4 100%);}
+body.is-playoff .site-head {color:white;}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid #b82835;outline-offset:3px;}
+@media(max-width:700px){.restore-banner>div{padding:9px 14px;gap:5px;flex-wrap:wrap}.restore-banner strong{flex-basis:100%}.restore-banner a{margin-left:0}.restore-banner span{flex:1 1 100%}}
