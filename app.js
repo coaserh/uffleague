@@ -1104,11 +1104,40 @@
     }));
     if (["", "suspensions"].includes(location.hash.replace(/^#\/?/, "").split("/")[0])) render();
   }
+  const FOX_TEAMS = {NY:"New York Dragons",LUA:"Lua Lions",LVJ:"Las Vegas Jackals",HOU:"Houston Toros",SAV:"Savannah Raiders",SJS:"San Jose Scarecrows",LOU:"Louisville Lions",HIGH:"Highridge Huskies",SIS:"Sunny Isle Sea Serpents",OBS:"Obsidian Bay Orcas",KCJ:"Kansas City Jazz",KCJ2:"Kansas City Jazz",VERM:"Vermont Valkyries",IND:"Indiana Vipers",KY:"Key West Flamingos",JAX:"Jacksonville Dolphins",OKC:"Oklahoma City Warriors",TB:"Tampa Bay Blackjacks",BAL:"Baltimore Bluejays",BAL2:"Baltimore Bluejays",RCT:"Rose City Thunder",OLY:"Olympia Owls",SF:"San Francisco Miners"};
+  function cleanFeedText(value) {
+    return String(value || "")
+      .replace(/\|\|@(?:here|everyone)\|\|/gi,"")
+      .replace(/@(?:here|everyone)\b/gi,"")
+      .replace(/:([A-Za-z0-9_]+):\s*@role\b/g,(_,key)=>FOX_TEAMS[key] || key)
+      .replace(/:([A-Za-z0-9_]+):/g,"")
+      .replace(/@role\b/g,"")
+      .replace(/\*\*|~~/g,"")
+      .replace(/[ \t]{2,}/g," ").trim();
+  }
+  function articleEntries() {
+    return (publicFeeds.articles || []).filter(x => {
+      const t = cleanFeedText(x.text);
+      return t.length >= 240 && (/\n/.test(t) || t.length >= 400);
+    }).map(x => {
+      const lines = cleanFeedText(x.text).split(/\n/).map(v=>v.trim()).filter(Boolean);
+      const title = (lines.shift() || "League news").replace(/^United Flag Football\s*:\s*/i,"").trim() || "League news";
+      const body = lines.join("\n\n");
+      return {...x,title:title.length>120?title.slice(0,117)+"…":title,body:body || cleanFeedText(x.text)};
+    });
+  }
+  function articleCard(x,i) {
+    const date = x.date ? new Date(x.date).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}) : "";
+    const category = /ranking/i.test(x.title)?"POWER RANKINGS":/bowl|final|elite|playoff/i.test(x.title)?"POSTSEASON":"LEAGUE NEWS";
+    const preview = x.body.replace(/\s+/g," ").slice(0,i===0?240:145);
+    return '<article style="border-bottom:1px solid #dce2eb;padding:18px 20px;display:grid;gap:8px;min-width:0;background:'+(i===0?'#f3f6fa':'#fff')+'"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:10px;font-weight:800;letter-spacing:.09em;color:#9f1730"><span>'+esc(category)+'</span><time style="color:#56657b;letter-spacing:0">'+esc(date)+'</time></div><h3 style="font-family:Oswald,Inter,sans-serif;font-size:'+(i===0?'26':'20')+'px;line-height:1.2;margin:0;color:#13233b;text-transform:none">'+esc(x.title)+'</h3><p style="font-size:13px;line-height:1.6;color:#526078;margin:0">'+esc(preview)+(x.body.length>preview.length?'…':'')+'</p><details style="font-size:13px;color:#16253c"><summary style="cursor:pointer;font-weight:750;color:#a91732">Read article</summary><div style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;padding:12px 0">'+esc(x.body)+'</div><a style="font-weight:700;color:#a91732" href="'+FOX_CHANNEL+'/'+esc(x.id)+'" target="_blank" rel="noopener">Original Discord post →</a></details></article>';
+  }
   function feedCards(items, channel) {
-    return items.map(x => `<a class="uff-feed-card" href="${channel}/${esc(x.id)}" target="_blank" rel="noopener"><span class="uff-feed-kicker">${esc(x.date ? new Date(x.date).toLocaleDateString("en-US") : "UFF")}</span><span class="uff-feed-text">${esc(x.text)}</span><span class="uff-feed-link">View original post →</span></a>`).join("");
+    return items.filter(x=>/suspend|suspension|inel|cleared/i.test(x.text)).map(x => '<a style="display:grid;gap:7px;padding:15px;margin:8px;border:1px solid #dce2eb;border-left:3px solid #b91c39;border-radius:6px;color:#16253c;background:#fff" href="'+channel+'/'+esc(x.id)+'" target="_blank" rel="noopener"><small style="color:#66758b">'+esc(x.date ? new Date(x.date).toLocaleDateString("en-US") : "UFF")+'</small><span style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(cleanFeedText(x.text).replace(/@member/g,"[Unresolved player]"))+'</span><small style="color:#a91732;font-weight:700">Original ruling →</small></a>').join("");
   }
   function mediaPanel() {
-    return `<div class="hx-panel uff-network-panel">${panelHead("UFF on FOX", FOX_CHANNEL, "View all")}<div class="uff-feed-list">${publicFeeds.articles?.length ? feedCards(publicFeeds.articles.slice(0,4), FOX_CHANNEL) : `<a class="uff-feed-card uff-feed-intro" href="${FOX_CHANNEL}" target="_blank" rel="noopener"><span class="uff-feed-kicker">UFF NETWORK</span><strong>UFF ON FOX</strong><span>Read the latest league articles, interviews and coverage.</span><span class="uff-feed-link">Open network channel →</span></a>`}</div></div>`;
+    const list = articleEntries();
+    return '<div class="hx-panel uff-network-panel" style="align-self:start;min-height:0;overflow:hidden">'+panelHead("UFF on FOX",FOX_CHANNEL,"View all")+'<div style="display:block">'+(list.length?list.slice(0,4).map(articleCard).join(""):'<div style="padding:24px"><a href="'+FOX_CHANNEL+'" target="_blank" rel="noopener">Read the latest league coverage on UFF on FOX →</a></div>')+'</div></div>';
   }
 
   function legacyMediaPanel() {
