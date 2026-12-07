@@ -114,6 +114,46 @@
     }
   } catch (e) {}
 
+  // Current roster snapshot is separate from historical results, awards and aliases.
+  let verifiedRoster = null;
+  let verifiedNames = new Map();
+  let verifiedCanonical = new Map();
+  const expectedRosterTeams = LEAGUE.conferences.flatMap(c=>c.divisions.flatMap(d=>d.teams.map(t=>t.name)));
+  function validateRosterSnapshot(data) {
+    if(data?.published!==true||!Number.isSafeInteger(data.totalPlayers)||data.totalPlayers<1||!data.teams||Object.keys(data.teams).length!==expectedRosterTeams.length)throw Error("Invalid roster snapshot");
+    const names=new Map();
+    for(const team of expectedRosterTeams){
+      const list=data.teams[team];
+      if(!Array.isArray(list))throw Error("Missing team roster");
+      for(const name of list){
+        if(typeof name!=="string"||!/^[A-Za-z0-9_]{3,20}$/.test(name)||names.has(name.toLowerCase()))throw Error("Invalid or duplicate roster name");
+        names.set(name.toLowerCase(),{name,team});
+      }
+    }
+    if(names.size!==data.totalPlayers)throw Error("Roster count mismatch");
+    return names;
+  }
+  try {
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),4500);
+    try{
+      const res=await fetch("https://uff.badermousq.workers.dev/rosters",{cache:"no-store",signal:controller.signal});
+      if(!res.ok)throw Error("Roster endpoint unavailable");
+      const data=await res.json();
+      verifiedNames=validateRosterSnapshot(data);
+      verifiedRoster=data;
+    }finally{clearTimeout(timeout);}
+  }catch(e){console.warn("Verified roster unavailable",e.message);}
+  function verifiedIdentity(name){
+    const k=String(name||"").toLowerCase();
+    const exact=verifiedNames.get(k);
+    if(exact)return exact;
+    const matches=verifiedCanonical.get(String(rawAlias(name)).toLowerCase())||[];
+    return matches.length===1?matches[0]:null;
+  }
+  function rosterStatus(){
+    return verifiedRoster?`<div class="roster-sync-status"><strong>VERIFIED ROSTER SNAPSHOT</strong><span>${verifiedRoster.totalPlayers} linked Roblox accounts across ${expectedRosterTeams.length} teams. Some accounts still require review; signings and releases are not yet refreshed automatically.</span></div>`:`<div class="roster-sync-status roster-sync-warning"><strong>ROSTER UNAVAILABLE</strong><span>The verified snapshot could not be loaded. Team assignments may be incomplete.</span></div>`;
+  }
   // Old name -> the name a player goes by now (lowercase keys): the aliases in data.js, then the Discord bot's renames
   // (Discord name -> Roblox username), in the order they came in. rawAlias() follows these.
   const ALIASES = new Map(Object.entries(LEAGUE.aliases || {}).map(([k, v]) => [k.toLowerCase(), v]));
@@ -524,6 +564,21 @@
       if (u.role) staffOf(u.t).set(key, u);
     }
   });
+  // Replace only current roster memberships. Do not write to legacy or stat tables.
+  if(verifiedRoster){
+    for(const t of TEAMS){
+      ROSTERS[t.slug]=new Map(verifiedRoster.teams[t.name].map(n=>[n.toLowerCase(),n]));
+      STAFF[t.slug]=new Map(); // staff titles were not included in the role snapshot
+      synced.add(t.slug);
+      if(ROSTERS[t.slug].size)delete t.disbanded;
+    }
+    MANUAL.clear();
+    for(const p of verifiedNames.values()){
+      const canonical=String(rawAlias(p.name)).toLowerCase();
+      const group=verifiedCanonical.get(canonical)||[];
+      group.push(p);verifiedCanonical.set(canonical,group);
+    }
+  }
   // A team's staff, owners first
   const isHeadCoach = (role) => /^(head coach|hc)$/i.test(String(role || "").trim());
   const staffRank = (role) => [/owner/i, /general manager|^gm$/i, /^(head coach|hc)$/i].findIndex((re) => re.test(role)) + 1 || 9;
@@ -537,7 +592,7 @@
     // Two head coaches (data.js headCoaches): the Discord bot only lists one, so the others count as Head Coach too
     // for as long as they're on the team's roster
     t.coaches = t.coach ? [t.coach] : [];
-    ((LEAGUE.headCoaches || {})[t.name] || []).forEach((n) => {
+    (verifiedRoster ? [] : ((LEAGUE.headCoaches || {})[t.name] || [])).forEach((n) => {
       const name = rawAlias(n), key = name.toLowerCase();
       if (t.coaches.some((c) => c.toLowerCase() === key) || !(ROSTERS[t.slug] && ROSTERS[t.slug].has(key))) return;
       t.coaches.push(name);
@@ -1126,6 +1181,7 @@
     return `
       <div class="wrap">
         ${pageHead("Teams", `${TEAMS.length} teams across ${confCount} conferences and ${divCount} divisions.`)}
+        ${rosterStatus()}
         ${LEAGUE.conferences.map((c) => `
           <section class="conf-block">
             <h2 class="conf-title">${c.name}</h2>
@@ -1153,8 +1209,9 @@
 
   // Old names (aliases in data.js) show and link as the name the player goes by now
   const playerLink = (name, cls = "") => {
-    const n = aliasName(name);
-    return `<a class="plink ${cls}" href="#/players/${encodeURIComponent(n)}">${n}</a>`;
+    const verified=verifiedIdentity(name);
+    const n=verified?verified.name:aliasName(name);
+    return `<a class="plink ${cls}" href="#/players/${encodeURIComponent(n)}">${esc(n)}</a>`;
   };
 
   // Every final game a player has a box score line in
@@ -1209,6 +1266,7 @@
   // = free agent), otherwise the team they played for as a stats-only player,
   // otherwise the team they're head coach of, otherwise their latest staff promotion
   function currentTeam(name) {
+    if(verifiedRoster){const p=verifiedIdentity(name);return p?TEAMS.find(t=>t.name===p.team)||null:null;}
     const key = name.toLowerCase();
     const slugOn = Object.keys(ROSTERS).find((s) => ROSTERS[s].has(key));
     if (slugOn) return TEAMS.find((t) => t.slug === slugOn);
@@ -1311,7 +1369,7 @@
     // Roster: signings from Updates and roster syncs, then stats-only players (played for this team, on no roster)
     const roster = new Map(ROSTERS[t.slug] || []);
     const offRoster = new Set();
-    statsOnlyPlayers().forEach((p, key) => {
+    if(!verifiedRoster) statsOnlyPlayers().forEach((p, key) => {
       if (p.t === t && !roster.has(key)) { roster.set(key, p.name); offRoster.add(key); }
     });
     const players = [...roster.values()];
@@ -1677,7 +1735,7 @@
   // The profile picture: their Roblox headshot (the team logo sits beside their name). No avatar (yet) = the UFF
   // logo. Until the avatar is known it's marked data-avatar, and fillAvatars() swaps it in once the Worker answers.
   function playerArt(shown) {
-    const name = (LEAGUE.robloxNames || {})[shown] || shown; // their Roblox account, for the picture
+    const name = verifiedNames.has(String(shown).toLowerCase()) ? verifiedNames.get(String(shown).toLowerCase()).name : (LEAGUE.robloxNames || {})[shown] || shown; // their Roblox account, for the picture
     const known = avatarKnown(name);
     if (known && known.url) {
       return `<div class="player-art has-avatar"><img class="player-avatar" src="${esc(known.url)}" alt="${esc(name)}'s Roblox avatar"></div>`;
@@ -1753,13 +1811,13 @@
     const d = def && def.row;
     return [off, d && (d.tak || 0) + (d.int || 0) + (d.sck || 0) + (d.pbu || 0) >= 5 ? def : null].filter(Boolean).map(card);
   }
-  function playerHero(name, t, pos, leg, honorCount) {
+  function playerHero(name, t, pos, leg, honorCount, shownName=name) {
     // The small line over the name: their Legacy (old) name, else their Discord display name, when it's different
     const person = (SAVED.people || []).find((p) => p.name && p.name.toLowerCase() === name.toLowerCase());
     const display = person && person.discord ? String(person.discord).replace(/\s*\(@[^)]*\)\s*/, "").replace(/®/g, "").replace(/^@/, "").trim() : "";
     const nick = [leg && leg.name, display].find((n) => n && n.toLowerCase() !== name.toLowerCase()) || "";
     const susp = suspendedTag(name);
-    const status = susp ? ["Suspended", "bad"] : t ? ["Active", "ok"] : ["Roster unverified", "off"];
+    const status = susp ? ["Suspended", "bad"] : t ? [verifiedRoster ? "Roster verified" : "Roster unverified", verifiedRoster ? "ok" : "off"] : ["Roster unverified", "off"];
     const careers = heroCareer(name);
     // Team Halls of Fame they're in (data.js teamHof): [[team, positions], ...]
     const me = aliasName(name).toLowerCase();
@@ -1785,11 +1843,11 @@
       <div class="ph" style="--ph-team:${esc(color)}">
         <div class="ph-art">
           ${t && t.logo ? `<img class="ph-mark" src="${esc(t.logo)}" alt="">` : ""}
-          ${playerArt(name)}
+          ${playerArt(shownName)}
         </div>
         <div class="ph-id">
           ${nick ? `<div class="ph-nick">${esc(nick)}</div>` : ""}
-          <h1 class="ph-name${name.length > 16 ? " ph-name--xl" : name.length > 10 ? " ph-name--long" : ""}">${esc(name)}</h1>
+          <h1 class="ph-name${shownName.length > 16 ? " ph-name--xl" : shownName.length > 10 ? " ph-name--long" : ""}">${esc(shownName)}</h1>
           <div class="ph-team">
             ${t ? `<a href="#/teams/${t.slug}">${teamLogo(t)}<span>${esc(t.name)}</span></a>` : `<span>Team not synchronized</span>`}
             ${mains.length ? `<span class="ph-sep">&bull;</span><span title="${esc(pos.join(", "))}">${mains.map((p) => POS_FULL[p] || p).join(" / ")}</span>` : ""}
@@ -1822,7 +1880,16 @@
   }
 
   function player(enc, seasonPart) {
-    const raw = aliasName(decodeURIComponent(enc));
+    const requested=decodeURIComponent(enc);
+    const archiveOnly=seasonPart==="archive";
+    const identity=archiveOnly?null:verifiedIdentity(requested);
+    const canonical=identity?String(rawAlias(identity.name)).toLowerCase():null;
+    const ambiguous=identity&&(verifiedCanonical.get(canonical)||[]).length>1;
+    if(ambiguous){
+      const t=TEAMS.find(t=>t.name===identity.team);
+      return `<div class="wrap player-page">${pageHead(identity.name,"Verified Season VIII roster profile")}${rosterStatus()}<div class="card roster-identity-card">${playerArt(identity.name)}<div><a href="#/teams/${t.slug}">${teamLogo(t,"md")} <strong>${esc(t.name)}</strong></a><p>Historical username mappings overlap with another verified account. Career stats and awards need identity review before they can be attached here.</p><a class="btn btn-ghost" href="#/players/${encodeURIComponent(aliasName(identity.name))}/archive">View existing archive record</a></div></div></div>`;
+    }
+    const raw = aliasName(identity?identity.name:requested);
     const key = raw.toLowerCase();
     // Seasons to pick from: this one, plus each archived season they played in (#/players/<name>/s7)
     const pastPlayed = Object.keys(LEAGUE.pastSeasons || {}).map(Number).filter((s) => playerGames(raw, s).length || seasonEditFor(raw, s));
@@ -1836,7 +1903,8 @@
     const rosterName = Object.values(ROSTERS).map((r) => r.get(key)).find(Boolean);
     // An old Legacy name ("day") shows as the account it belongs to now (nichelarpers)
     const name = rosterName || (leg && aliasName(leg.name)) || (games[0] && Object.values(games[0].lines)[0].player) || raw;
-    const t = currentTeam(name);
+    const t = archiveOnly ? null : currentTeam(identity?identity.name:name);
+    const shownName=identity?identity.name:name;
     const pos = positionsFor(name);
 
     const totals = {};
@@ -1864,7 +1932,8 @@
     return `
       <div class="wrap player-page" style="--ph-team:${esc((t && t.color) || "#2b5cd6")}">
         <a href="javascript:history.back()" class="link back">&larr; Back</a>
-        ${playerHero(name, t, pos, leg, honorCount)}
+        ${playerHero(name, t, pos, leg, honorCount, shownName)}
+        ${archiveOnly?`<p class="muted small">Historical archive record — current identity requires review.</p>`:""}
         <div class="ph-ranks">
           <div>
             ${(() => {
@@ -1887,7 +1956,7 @@
 
         <div class="season-row">
           <span class="muted">Season:</span>
-          <select class="select" aria-label="Season" data-season-pick="1">${seasons.map((s) => `<option value="#/players/${encodeURIComponent(name)}${s === LEAGUE.season ? "" : `/s${s}`}" ${s === season ? "selected" : ""}>Season ${s}</option>`).join("")}</select>
+          <select class="select" aria-label="Season" data-season-pick="1">${seasons.map((s) => `<option value="#/players/${encodeURIComponent(shownName)}${archiveOnly ? "/archive" : s === LEAGUE.season ? "" : `/s${s}`}" ${s === season ? "selected" : ""}>Season ${s}</option>`).join("")}</select>
         </div>
 
         <div class="player-cards">
@@ -2257,7 +2326,8 @@
   function directoryMatches(query) {
     const q=String(query||"").trim().toLowerCase();
     const names=new Map();
-    allPlayerNames().forEach(n=>{if(typeof n==="string"&&n&&n!=="N/A"){const a=aliasName(n);names.set(a.toLowerCase(),a)}});
+    allPlayerNames().forEach(n=>{if(typeof n==="string"&&n&&n!=="N/A"){const p=verifiedIdentity(n);const a=p?p.name:aliasName(n);names.set(a.toLowerCase(),a)}});
+    for(const p of verifiedNames.values())names.set(p.name.toLowerCase(),p.name);
     const hits=[...names.values()].map(name=>({name,t:currentTeam(name)}))
       .filter(p=>!q||p.name.toLowerCase().includes(q)||(p.t&&p.t.name.toLowerCase().includes(q)))
       .sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:"base"}));
@@ -2272,7 +2342,8 @@
   }
   function playerDirectory() {
     return `<div class="wrap directory-page"><div class="league-eyebrow">UFF / PLAYER DIRECTORY</div>
-      ${pageHead("Find a player","Search the available career archive and open any player profile. Current roster data is still being verified.")}
+      ${pageHead("Find a player","Search verified players and the available career archive.")}
+      ${rosterStatus()}
       <label class="search search--wide">${icon("search")}<input id="directorySearch" type="search" placeholder="Search Roblox username or team..." autocomplete="off"></label>
       <div id="directoryResults">${directoryResults("")}</div></div>`;
   }
