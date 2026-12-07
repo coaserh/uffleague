@@ -54,9 +54,9 @@
     { path: "allflag", label: "All-Flag", icon: "star" },
     { path: "playoff", label: "Playoff", icon: "playoff" },
     { path: "predictions", label: "Playoff Predictions", icon: "predict" },
-    { path: "bowls", label: "Past Bowls", icon: "bowl" },
+    { path: "bowls", label: "Past Bowls", icon: "bowl", top: true },
     { path: "legacy", label: "Legacy", icon: "legacy", top: true },
-    { path: "build", label: "Build a Team", icon: "dice", top: true },
+    { path: "build", label: "Build a Team", icon: "dice" },
     { path: "records", label: "Records", icon: "records" },
     { path: "shop", label: "Shop", icon: "shop", top: true }
   ];
@@ -1153,7 +1153,7 @@
     </div>`;
   }
   function home() {
-    const shortcuts=[["scores","scores","Game Center","Scores & box scores"],["stats","stats","Stat Center","Player leaderboards"],["standings","standings","Standings","Conference tables"],["legacy","legacy","Legacy","Career achievements"],["players","user","Players","Find a profile"],["shop","shop","UFF Shop","Official gamepasses"]];
+    const shortcuts=[["teams","teams","Team schedules","Choose your franchise"],["schedule","schedule","League schedule","All series and matchups"],["bowls","bowl","Past champions","United Flag Bowls I–VII"],["scores","scores","Game Center","Scores & box scores"],["stats","stats","Stat Center","Player leaderboards"],["standings","standings","Standings","Conference tables"],["legacy","legacy","Legacy","Career achievements"],["players","user","Players","Find a profile"],["shop","shop","UFF Shop","Official gamepasses"]];
     return `
       <div class="home uff-dashboard"><div class="wrap dashboard-wrap">
         <div class="dashboard-heading">
@@ -1163,7 +1163,7 @@
         </div>
         ${scoreTicker()}
         <div class="dashboard-feature">
-          <div class="dash-hero"><div class="dash-hero-copy"><span class="league-eyebrow">UNITED FLAG FOOTBALL <span class="dash-hero-divider">/</span> 2026</span><h2>SEASON VIII<span class="hero-period">.</span><br><span class="dash-hero-secondary">THE NEXT<br>CHAPTER.</span></h2><p>${TEAMS.length} franchises. ${confCount} conferences. One champion.</p><div class="uff-hero-actions"><a class="btn btn-primary" href="#/teams">Explore teams ${icon("arrowR","sm")}</a><a class="btn btn-ghost" href="#/shop">UFF Shop ${icon("shop","sm")}</a><a class="btn btn-ghost" href="#/bowls">Past champions</a></div></div><div class="dash-hero-art"><span aria-hidden="true" class="hero-viii">VIII</span><img src="${LEAGUE.brandLogo}" alt="UFF"></div></div>
+          <div class="dash-hero"><div class="dash-hero-copy"><span class="league-eyebrow">UNITED FLAG FOOTBALL <span class="dash-hero-divider">/</span> 2026</span><h2>SEASON VIII<span class="hero-period">.</span><br><span class="dash-hero-secondary">THE NEXT<br>CHAPTER.</span></h2><p>${TEAMS.length} franchises. ${confCount} conferences. One champion.</p><div class="uff-hero-actions"><a class="btn btn-primary" href="#/schedule">League schedule ${icon("arrowR","sm")}</a><a class="btn btn-ghost" href="#/standings">Standings</a><a class="btn btn-ghost" href="#/bowls">Past champions</a></div></div><div class="dash-hero-art"><span aria-hidden="true" class="hero-viii">VIII</span><img src="${LEAGUE.brandLogo}" alt="UFF"></div></div>
           <aside class="dashboard-news">${newsPanel()}</aside>
         </div>
         <div class="uff-team-strip"><div class="uff-team-strip-label"><span>THE LEAGUE</span><strong>${TEAMS.length} FRANCHISES</strong></div><div class="uff-team-strip-logos">${TEAMS.map(t=>`<a href="#/teams/${t.slug}" title="${esc(t.name)}" aria-label="${esc(t.name)}">${teamLogo(t,"md")}</a>`).join("")}</div></div>
@@ -1180,7 +1180,7 @@
   function teams() {
     return `
       <div class="wrap">
-        ${pageHead("Teams", `${TEAMS.length} teams across ${confCount} conferences and ${divCount} divisions.`)}
+        ${pageHead("Teams", `${TEAMS.length} teams across ${confCount} conferences and ${divCount} divisions. Select a team for its roster, schedule and results.`)}
         ${rosterStatus()}
         ${LEAGUE.conferences.map((c) => `
           <section class="conf-block">
@@ -2602,7 +2602,7 @@
   function standings() {
     return `
       <div class="wrap">
-        ${pageHead("Standings", `Season ${LEAGUE.season} · Preseason — no games played`)}
+        ${pageHead("Standings", `Season ${LEAGUE.season} · ${TEAMS.some(t=>t.w+t.l) ? "Regular season" : "Preseason"}`)}<nav class="division-tabs" aria-label="Standings navigation"><a href="#/standings" class="active">Standings</a><a href="#/playoff">Playoff bracket</a><a href="#/scores">Scores by series</a></nav>
         ${LEAGUE.conferences.map((c) => `
           <section class="conf-block">
             <h2 class="conf-title">${c.name}</h2>
@@ -3009,8 +3009,8 @@
     const weeks = picked ? all.filter(w=>w.series===picked) : all;
     return `<div class="wrap scores-page">
       <div class="league-eyebrow">SEASON VIII / GAME CENTER</div>
-      ${pageHead("Scores","Season VIII — preseason")}
-      <nav class="division-tabs" aria-label="Score series"><a href="#/scores" class="${!picked?"active":""}">All results</a>${series.map(n=>`<a href="#/scores/${n}" class="${n===picked?"active":""}">Series ${roman(n)}</a>`).join("")}<a href="#/playoff">Playoffs</a><a href="#/bowls">Past bowls</a><a href="#/recap-preview">Recap preview</a></nav>
+      ${pageHead("Scores",`Season VIII · ${all.length ? "Game results" : "Preseason"}`)}
+      <nav class="division-tabs" aria-label="Score series"><a href="#/scores" class="${!picked?"active":""}">All results</a>${series.map(n=>`<a href="#/scores/${n}" class="${n===picked?"active":""}">Series ${roman(n)}</a>`).join("")}<a href="#/playoff">Playoffs</a><a href="#/bowls">Past bowls</a></nav>
       ${weeks.length?weeks.map(wk=>`<div class="score-week-head"><h2>${wk.series?`Series ${roman(wk.series)} &middot; `:""}Week ${wk.week}</h2><span>${wk.games.length} final</span></div><div class="game-grid game-grid--tight">${wk.games.map(g=>gameCard(g)).join("")}</div>`).join(""):empty("Season VIII has not started","Scores will appear after the first official game. Explore previous championship results under Past Bowls.")}
     </div>`;
   }
@@ -3148,7 +3148,7 @@
   }
 
   function schedule() {
-    if (!LEAGUE.schedule.length) return placeholder("Schedule", "The season schedule will be posted soon.")();
+    if (!LEAGUE.schedule.length) return `<div class="wrap">${pageHead("League Schedule", "Season VIII · Preseason")}<nav class="division-tabs"><a class="active" href="#/schedule">League schedule</a><a href="#/teams">Team schedules</a><a href="#/scores">Scores</a><a href="#/standings">Standings</a></nav>${empty("Schedule not yet announced","Official matchups and series dates will appear here when published.")}<div class="schedule-team-grid">${TEAMS.map(t=>`<a class="card schedule-team" href="#/teams/${t.slug}/schedule">${teamLogo(t,"md")}<b>${esc(t.name)}</b><span>Schedule →</span></a>`).join("")}</div></div>`;
     const wk = LEAGUE.schedule.find((w) => w.week === scheduleWeek) || LEAGUE.schedule[0];
     const finals = wk.games.filter((g) => Array.isArray(g.score)).length;
     const dl = deadlineFor(wk.week);
@@ -3176,6 +3176,7 @@
           </div>
           <select id="scheduleWeek" class="select" aria-label="Week">${picker}</select>
         </div>
+        <nav class="division-tabs" aria-label="Series schedule">${groups.map(g=>`<a href="#/schedule/${g.weeks[0].week}" class="${g.weeks.some(w=>w.week===wk.week)?"active":""}">${g.series?`Series ${roman(g.series)}`:`Week ${g.weeks[0].week}`}</a>`).join("")}<a href="#/teams">Team schedules</a></nav>
         ${dl ? deadlineBar(dl) : ""}
         ${ptStrip(wk.series || wk.week)}
         <div class="game-grid">${[...wk.games].sort((a, b) => !!ptGame(b.id) - !!ptGame(a.id)).map(gameCard).join("")}</div>
@@ -7032,7 +7033,7 @@
       <div class="wrap">
         <div class="page-head">
           <h1 class="title-icon">${icon("bowl")}Past Champions</h1>
-          <p class="muted">Every United Flag Bowl champion.</p>
+          <p class="muted">Every United Flag Bowl champion.</p><div class="bowl-summary"><div><span>CHAMPIONSHIP HISTORY</span><strong>${rows.length} United Flag Bowls</strong></div><div><span>REIGNING CHAMPION</span><strong>${esc(rows[0]?.champion || "TBD")}</strong></div><a href="#/playoff">Season VIII playoffs →</a></div>
         </div>
         ${rows.length ? `<div class="bowl-list">${rows.map((b) => `
           <div class="card bowl-card">
