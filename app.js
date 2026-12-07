@@ -2806,7 +2806,7 @@
     passing: { label: "Passing", cols: [["C/ATT", (r) => `${r.comp}/${r.att}`], ["YDS", "yds"], ["TD", "td"], ["INT", "int"], ["RTG", "rtg"], ["CMP%", "cmpPct"], ["AVG", "avg"], ["LNG", "lng"], ["SCKD", "sacked"]] },
     rushing: { label: "Rushing", cols: [["ATT", "att"], ["YDS", "yds"], ["TD", "td"], ["YPC", "ypc"], ["FUM", "fum"], ["20+", "plus20"], ["LNG", "lng"], ["PRE", "pre"]] },
     receiving: { label: "Receiving", cols: [["TGT", "tgt"], ["REC", "rec"], ["YDS", "yds"], ["TD", "td"], ["DROP", "drop"], ["LNG", "lng"]] },
-    defense: { label: "Defense", cols: [["TAK", "tak"], ["TFL", "tfl"], ["SCK", "sck"], ["SAF", "saf"], ["SWAT", "swat"], ["INT", "int"], ["PBU", "pbu"], ["PRE", "pre"], ["TD", "td"], ["YDA", "yda"], ["TDA", "tda"]] }
+    defense: { label: "Defense", cols: [["TAK", "tak"], ["TFL", "tfl"], ["SCK", "sck"], ["SAF", "saf"], ["SWAT", "swat"], ["INT", "int"], ["PBU", "pbu"], ["PRE", "pre"], ["TD", "td"], ["YDA", "yda"], ["TDA", "tda"], ["DB RTG", "dbRtg"]] }
   };
 
   function boxScore(g, teams, open) {
@@ -2896,6 +2896,21 @@
       .reverse();
   }
 
+  function recapPreviewPage() {
+    const g=window.UFF_RECAP_EXAMPLE;
+    if(!g)return empty("Preview unavailable","Reload the page.");
+    const teams=g.teams.map(n=>TEAMS.find(t=>t.name.toLowerCase()===n.toLowerCase())||{name:n});
+    const groupLabels={passing:"Passing",rushing:"Rushing",receiving:"Receiving",defense:"Defense"};
+    const statCard=(name,sub,metric,description)=>`<div class="recap-highlight"><div class="recap-highlight-label">${sub}</div><strong>${esc(name)}</strong><b>${metric}</b><small>${description}</small></div>`;
+    const leaders=(key,field)=>g.box.flatMap(b=>b[key]||[]).sort((a,b)=>b[field]-a[field])[0];
+    const qb=leaders("passing","yds"),wr=leaders("receiving","yds"),db=leaders("defense","tak");
+    return `<div class="wrap recap-preview"><div class="league-eyebrow">UFF / GAME CENTER</div>${pageHead("Game recap preview","Season VII example ·  November 25, 2026 · Archive preview only")}
+      <div class="recap-scoreboard"><div class="recap-status">RECAP SAMPLE · RESULT NOT VERIFIED</div><div class="recap-scoreline">${teams.map((t,i)=>`<div class="recap-side">${teamLogo(t,"lg")}<strong>${esc(t.name)}</strong><b>${g.score[i]}</b></div>`).join("")}</div><div class="recap-potg">PLAYER OF THE GAME <strong>${playerLink(g.potg)}</strong></div></div>
+      <div class="recap-highlights">${statCard(qb.player,"PASSING LEADER",qb.yds+" YDS",qb.td+" touchdowns")}${statCard(wr.player,"RECEIVING LEADER",wr.yds+" YDS",wr.rec+" receptions")}${statCard(db.player,"TACKLE LEADER",db.tak+" TAK","Recorded tackles")}</div>
+      <div class="card recap-totals"><strong>15 players · ${g.rowCount} stat lines · 4 stat categories</strong><p class="muted small">Score and statistics shown as supplied. The tied score needs review; this preview does not count toward standings, records or career totals.</p></div>
+      ${boxScore({box:g.box},teams,true)}
+      <p class="muted small">Historical sample, not a Season VIII game. <a href="#/scores">Return to Game Center</a></p></div>`;
+  }
   function scores() {
     const all = finalWeeks();
     const series = [...new Set(LEAGUE.schedule.map(w=>w.series).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
@@ -2904,7 +2919,7 @@
     return `<div class="wrap scores-page">
       <div class="league-eyebrow">SEASON VIII / GAME CENTER</div>
       ${pageHead("Scores","Season VIII — preseason")}
-      <nav class="division-tabs" aria-label="Score series"><a href="#/scores" class="${!picked?"active":""}">All results</a>${series.map(n=>`<a href="#/scores/${n}" class="${n===picked?"active":""}">Series ${roman(n)}</a>`).join("")}<a href="#/playoff">Playoffs</a><a href="#/bowls">Past bowls</a></nav>
+      <nav class="division-tabs" aria-label="Score series"><a href="#/scores" class="${!picked?"active":""}">All results</a>${series.map(n=>`<a href="#/scores/${n}" class="${n===picked?"active":""}">Series ${roman(n)}</a>`).join("")}<a href="#/playoff">Playoffs</a><a href="#/bowls">Past bowls</a><a href="#/recap-preview">Recap preview</a></nav>
       ${weeks.length?weeks.map(wk=>`<div class="score-week-head"><h2>${wk.series?`Series ${roman(wk.series)} &middot; `:""}Week ${wk.week}</h2><span>${wk.games.length} final</span></div><div class="game-grid game-grid--tight">${wk.games.map(g=>gameCard(g)).join("")}</div>`).join(""):empty("Season VIII has not started","Scores will appear after the first official game. Explore previous championship results under Past Bowls.")}
     </div>`;
   }
@@ -8195,6 +8210,7 @@
     standings,
     schedule,
     scores,
+    "recap-preview": recapPreviewPage,
     stats,
     players: playerDirectory,
     compare: comparePage,
