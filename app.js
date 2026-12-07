@@ -1089,7 +1089,29 @@
       </div>`;
   }
 
+  const FOX_CHANNEL = "https://discord.com/channels/1262200419564785755/1542747843796803594";
+  const DOJ_CHANNEL = "https://discord.com/channels/1262200419564785755/1542132581313810495";
+  const publicFeeds = { articles: null, suspensions: null };
+  async function loadPublicFeeds() {
+    await Promise.all(Object.keys(publicFeeds).map(async key => {
+      try {
+        const response = await fetch("https://uff.badermousq.workers.dev/" + key, {cache:"no-store", signal:AbortSignal.timeout(5000)});
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (payload.published !== true || !Array.isArray(payload[key])) return;
+        publicFeeds[key] = payload[key].filter(x => x && typeof x.text === "string" && typeof x.id === "string" && /^\d{17,20}$/.test(x.id)).slice(0,25);
+      } catch {}
+    }));
+    if (["", "suspensions"].includes(location.hash.replace(/^#\/?/, "").split("/")[0])) render();
+  }
+  function feedCards(items, channel) {
+    return items.map(x => `<a class="uff-feed-card" href="${channel}/${esc(x.id)}" target="_blank" rel="noopener"><span class="uff-feed-kicker">${esc(x.date ? new Date(x.date).toLocaleDateString("en-US") : "UFF")}</span><span class="uff-feed-text">${esc(x.text)}</span><span class="uff-feed-link">View original post →</span></a>`).join("");
+  }
   function mediaPanel() {
+    return `<div class="hx-panel uff-network-panel">${panelHead("UFF on FOX", FOX_CHANNEL, "View all")}<div class="uff-feed-list">${publicFeeds.articles?.length ? feedCards(publicFeeds.articles.slice(0,4), FOX_CHANNEL) : `<a class="uff-feed-card uff-feed-intro" href="${FOX_CHANNEL}" target="_blank" rel="noopener"><span class="uff-feed-kicker">UFF NETWORK</span><strong>UFF ON FOX</strong><span>Read the latest league articles, interviews and coverage.</span><span class="uff-feed-link">Open network channel →</span></a>`}</div></div>`;
+  }
+
+  function legacyMediaPanel() {
     // VODs listed in home.hideMedia (by link) stay on the VODs page but not here
     const hidden = (HOME.hideMedia || []).map((u) => String(u).toLowerCase());
     const list = (SAVED.vods || []).filter((v) => !hidden.some((h) => h && String(v.url).toLowerCase().includes(h))).slice(0, 3);
@@ -7590,7 +7612,7 @@
     const done = list.filter((s) => !suspActive(s));
     return `
       <div class="wrap">
-        ${pageHead("Suspensions", "Who's suspended and how many games they have left. Each game their team plays takes 1 off (a free agent: 2 for each series that passes). Community service takes games off too: streaming a game −2, refereeing a game −2, a media post −1.")}
+        ${pageHead("Suspensions", "Official league disciplinary rulings.")}<div class="card uff-feed-list"><a class="uff-feed-link" href="${DOJ_CHANNEL}" target="_blank" rel="noopener">Official suspension channel →</a>${publicFeeds.suspensions?.length ? feedCards(publicFeeds.suspensions, DOJ_CHANNEL) : "<p class=\"muted\">Check Discord for current rulings.</p>"}</div>
         ${active.length ? `
           <div class="section-head section-head--left"><h2>Suspended (${active.length})</h2>
             <button type="button" class="btn btn-ghost btn-sm" data-susp-copy-all="1">Copy all</button></div>
@@ -9342,6 +9364,8 @@
     liveBusy = false;
   }
 
+  loadPublicFeeds();
+  setInterval(loadPublicFeeds, 120000);
   setInterval(checkForUpdates, LIVE_EVERY);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForUpdates(); });
   // Back where you were after an update reload
