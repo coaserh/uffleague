@@ -603,21 +603,21 @@ const LEAGUE = {
         {
           name: "North Division",
           teams: [
-            { name: "Key West Flamingos", code: "KWF", color: "#2fbf71", color2: "#2a7fa8", logo: "logos/key-west-flamingos.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Baltimore Bluejays", code: "BAL", color: "#1f6fd1", color2: "#0b2559", logo: "logos/baltimore-bluejays.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Indiana Vipers", code: "IND", color: "#14295a", color2: "#f2b51c", logo: "logos/indiana-vipers.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Obsidian Bay Orcas", code: "OBO", color: "#16181f", color2: "#e6e7ea", logo: "logos/obsidian-bay-orcas.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Tampa Bay Blackjacks", code: "TBB", color: "#1a1a1a", color2: "#d4202a", logo: "logos/tampa-bay-blackjacks.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" }
+            { name: "Key West Flamingos", code: "KWF", color: "#2fbf71", color2: "#2a7fa8", logo: "https://cdn.discordapp.com/emojis/1568001795052273694.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Baltimore Bluejays", code: "BAL", color: "#1f6fd1", color2: "#0b2559", logo: "https://cdn.discordapp.com/emojis/1573518976426836120.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Indiana Vipers", code: "IND", color: "#14295a", color2: "#f2b51c", logo: "https://cdn.discordapp.com/emojis/1571991721141600328.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Obsidian Bay Orcas", code: "OBO", color: "#16181f", color2: "#e6e7ea", logo: "https://cdn.discordapp.com/emojis/1569253616336904334.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Tampa Bay Blackjacks", code: "TBB", color: "#1a1a1a", color2: "#d4202a", logo: "https://cdn.discordapp.com/emojis/1576361627438161980.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" }
           ]
         },
         {
           name: "South Division",
           teams: [
-            { name: "Sunny Isle Sea Serpents", code: "SIS", color: "#169ca3", color2: "#e0263a", logo: "logos/sunny-isle-sea-serpents.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Rose City Thunder", code: "RCT", color: "#d6274f", color2: "#2ee6b0", logo: "logos/rose-city-thunder.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "New York Dragons", code: "NYD", color: "#1f7a3a", color2: "#0d0d0d", logo: "logos/past/new-york-dragons.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Savannah Raiders", code: "SAV", color: "#b3121f", color2: "#111111", logo: "logos/past/savannah-raiders.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Jacksonville Dolphins", code: "JAX", color: "#0b5a43", color2: "#c9b27c", logo: "logos/jacksonville-dolphins.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" }
+            { name: "Sunny Isle Sea Serpents", code: "SIS", color: "#169ca3", color2: "#e0263a", logo: "https://cdn.discordapp.com/emojis/1542298579669098678.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Rose City Thunder", code: "RCT", color: "#d6274f", color2: "#2ee6b0", logo: "https://cdn.discordapp.com/emojis/1567659991400456243.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "New York Dragons", code: "NYD", color: "#1f7a3a", color2: "#0d0d0d", logo: "https://cdn.discordapp.com/emojis/1542299036130873426.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Savannah Raiders", code: "SAV", color: "#b3121f", color2: "#111111", logo: "https://cdn.discordapp.com/emojis/1572310481606279168.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Jacksonville Dolphins", code: "JAX", color: "#0b5a43", color2: "#c9b27c", logo: "https://cdn.discordapp.com/emojis/1576361420247933163.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" }
           ]
         }
       ]
@@ -629,20 +629,20 @@ const LEAGUE = {
           name: "North Division",
           teams: [
             { name: "Tokyo Tigers", code: "TOK", color: "#f26a1b", color2: "#111111", logo: "logos/tokyo-tigers.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Louisville Lions", code: "LOU", color: "#2c4fa8", color2: "#c9d6f2", logo: "logos/louisville-lions.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Vice City Makos", code: "VCM", color: "#ff2f8e", color2: "#18c7c7", logo: "logos/vice-city-makos.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Highridge Huskies", code: "HRH", color: "#4a4e57", color2: "#f2c230", logo: "logos/highridge-huskies.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Oklahoma City Warriors", code: "OKC", color: "#d4202a", color2: "#e88a2a", logo: "logos/oklahoma-city-chiefs.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" }
+            { name: "Louisville Lions", code: "LOU", color: "#2c4fa8", color2: "#c9d6f2", logo: "https://cdn.discordapp.com/emojis/1570608971520413706.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Vice City Makos", code: "VCM", color: "#ff2f8e", color2: "#18c7c7", logo: "https://cdn.discordapp.com/emojis/1573396967562813560.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Highridge Huskies", code: "HRH", color: "#4a4e57", color2: "#f2c230", logo: "https://cdn.discordapp.com/emojis/1572003883675422782.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Oklahoma City Warriors", code: "OKC", color: "#d4202a", color2: "#e88a2a", logo: "https://cdn.discordapp.com/emojis/1574329951837093938.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" }
           ]
         },
         {
           name: "South Division",
           teams: [
-            { name: "San Jose Scarecrows", code: "SJS", color: "#f8aa02", color2: "#060707", logo: "logos/san-jose-scarecrows.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Vermont Valkyries", code: "VER", color: "#2b2e33", color2: "#c6e630", logo: "logos/vermont-valkyries.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Kansas City Jazz", code: "KCJ", color: "#8e3fe0", color2: "#2ff5c8", logo: "logos/kansas-city-jazz.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Houston Toros", code: "HOU", color: "#0b2a5b", color2: "#e0263a", logo: "logos/houston-toros.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
-            { name: "Las Vegas Jackals", code: "LVJ", color: "#111111", color2: "#c9a24a", logo: "logos/pemberley-punishers.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" }
+            { name: "San Jose Scarecrows", code: "SJS", color: "#f8aa02", color2: "#060707", logo: "https://cdn.discordapp.com/emojis/1554231588525441144.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Vermont Valkyries", code: "VER", color: "#2b2e33", color2: "#c6e630", logo: "https://cdn.discordapp.com/emojis/1553117615067758754.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Kansas City Jazz", code: "KCJ", color: "#8e3fe0", color2: "#2ff5c8", logo: "https://cdn.discordapp.com/emojis/1549483036666503229.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Houston Toros", code: "HOU", color: "#0b2a5b", color2: "#e0263a", logo: "https://cdn.discordapp.com/emojis/1573626653303775313.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Las Vegas Jackals", code: "LVJ", color: "#111111", color2: "#c9a24a", logo: "https://cdn.discordapp.com/emojis/1570609394893324370.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" }
           ]
         }
       ]

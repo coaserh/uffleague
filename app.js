@@ -1665,12 +1665,11 @@
     return `<div class="player-art"${wait}><img class="team-logo xl" src="logo.png" alt=""></div>`;
   }
   async function fillAvatars() {
-    return; // The original avatar service is not connected to this restoration.
     const spots = [...document.querySelectorAll("#app [data-avatar]")];
     const ask = [...new Set(spots.map((el) => el.dataset.avatar.toLowerCase()))].filter((n) => !avatarKnown(n));
     if (!ask.length) return;
     try {
-      const res = await fetch(`${API}/avatars?names=${encodeURIComponent(ask.join(","))}`);
+      const res = await fetch(`https://uff.badermousq.workers.dev/avatars?names=${encodeURIComponent(ask.slice(0,25).join(","))}`);
       // A name the Worker leaves out couldn't be checked right now, so it's asked again next time
       Object.entries((res.ok && (await res.json()).avatars) || {}).forEach(([n, url]) => { avatarCache[n] = { url, at: Date.now() }; });
       try { localStorage.setItem(AVATAR_STORE, JSON.stringify(avatarCache)); } catch (e) {}
