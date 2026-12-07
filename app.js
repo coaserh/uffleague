@@ -45,6 +45,7 @@
     { path: "vods", label: "VODs", icon: "play" },
     { path: "gfx", label: "GFX", icon: "image" },
     { path: "stats", label: "Stats", icon: "stats", top: true },
+    { path: "players", label: "Player Directory", icon: "teams" },
     { path: "updates", label: "Updates", icon: "updates" },
     { path: "suspensions", label: "Suspensions", icon: "shield" },
     { path: "compare", label: "Compare", icon: "compare" },
@@ -747,7 +748,7 @@
   let rankAll = false;
   function powerRankingsPanel() {
     const { list, ranked } = powerRankingOrder();
-    const cut = ranked && HOME.playoffCut < list.length ? HOME.playoffCut : 0;
+    const cut = TEAMS.some(t=>t.w+t.l) && ranked && HOME.playoffCut < list.length ? HOME.playoffCut : 0;
     const hex = (c, fallback) => (/^#[0-9a-f]{6}$/i.test(c || "") ? c : fallback);
     // Hover fills the row with the team color, fading into the secondary color; light secondaries get dark text on that side
     const rowStyle = (t) => {
@@ -758,7 +759,7 @@
     };
     return `
       <div class="hx-panel hx-rank-panel">
-        ${panelHead("Power Rankings", "#/standings", "Standings")}
+        ${panelHead("Preseason Power Rankings", "#/standings", "Standings")}<p class="muted small" style="padding:0 14px">Recovered preseason order · not game standings</p>
         <div class="hx-rows ${rankAll ? "all" : ""}" id="rankRows">
           ${list.map((t, i) => `
             ${cut && i === cut ? `<div class="hx-cut ${i >= 10 ? "hx-row--more" : ""}"><span>Playoff cut (prediction)</span></div>` : ""}
@@ -1091,7 +1092,7 @@
           ${[["scores","scores","Scores","Game center"],["standings","standings","Standings","Conference tables"],["awards","awards","Awards","Season honors"],["legacy","legacy","Legacy","All-time greatness"]].map(([path,ic,label,sub])=>`<a href="#/${path}" class="dash-shortcut">${icon(ic)}<span><b>${label}</b><small>${sub}</small></span>${icon("arrow","sm")}</a>`).join("")}
         </div>
         <div class="dashboard-feature">
-          <div class="dash-hero"><div><span class="league-eyebrow">PRESEASON / 2026</span><h2>SEASON VIII<br>THE NEXT CHAPTER.</h2><p>20 franchises. Two conferences. One champion.</p><a class="btn btn-primary" href="#/teams">Explore teams</a> <a class="btn btn-ghost" href="#/bowls">Past champions</a></div><img src="${LEAGUE.brandLogo}" alt="UFF"></div>
+          <div class="dash-hero"><div><span class="league-eyebrow">PRESEASON / 2026</span><h2>SEASON VIII<br>THE NEXT CHAPTER.</h2><p>${TEAMS.length} franchises. ${confCount} conferences. One champion.</p><a class="btn btn-primary" href="#/teams">Explore teams</a> <a class="btn btn-ghost" href="#/bowls">Past champions</a></div><img src="${LEAGUE.brandLogo}" alt="UFF"></div>
           <aside class="dashboard-news">${newsPanel()}</aside>
         </div>
         <div class="dashboard-section-label"><span>01</span><h2>League center</h2></div>
@@ -2232,6 +2233,29 @@
       </div>`;
   }
 
+  let directoryAvatarTimer;
+  function directoryMatches(query) {
+    const q=String(query||"").trim().toLowerCase();
+    const names=new Map();
+    allPlayerNames().forEach(n=>{if(typeof n==="string"&&n&&n!=="N/A"){const a=aliasName(n);names.set(a.toLowerCase(),a)}});
+    const hits=[...names.values()].map(name=>({name,t:currentTeam(name)}))
+      .filter(p=>!q||p.name.toLowerCase().includes(q)||(p.t&&p.t.name.toLowerCase().includes(q)))
+      .sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:"base"}));
+    return hits;
+  }
+  function directoryResults(query) {
+    const hits=directoryMatches(query);
+    return `<p class="muted small">${hits.length.toLocaleString()} matching profiles · showing up to 24</p>
+      <div class="directory-grid">${hits.slice(0,24).map(p=>`<a class="directory-card" href="#/players/${encodeURIComponent(p.name)}">${playerArt(p.name)}<span><strong>${esc(p.name)}</strong><small>${p.t?esc(p.t.name):"Team not verified"}</small></span><span aria-hidden="true">›</span></a>`).join("")}</div>
+      ${hits.length>24?'<p class="muted small">Search by username or team to narrow the results.</p>':""}
+      ${!hits.length?'<p>No matching players in the available archive.</p>':""}`;
+  }
+  function playerDirectory() {
+    return `<div class="wrap directory-page"><div class="league-eyebrow">UFF / PLAYER DIRECTORY</div>
+      ${pageHead("Find a player","Search the available career archive and open any player profile. Current roster data is still being verified.")}
+      <label class="search search--wide">${icon("search")}<input id="directorySearch" type="search" placeholder="Search Roblox username or team..." autocomplete="off"></label>
+      <div id="directoryResults">${directoryResults("")}</div></div>`;
+  }
   function stats() {
     const baseCat = LEAGUE.stats.categories.find((c) => c.key === statsPos) || LEAGUE.stats.categories[0];
     statsCat = statsScope === "alltime" && baseCat.allTime ? { ...baseCat, ...baseCat.allTime } : baseCat;
@@ -2255,6 +2279,12 @@
           <div class="segmented" role="tablist">
             ${scopes.map(([k, label]) => `<a href="#/stats/${k}/${statsCat.key}" class="${k === statsScope ? "active" : ""}">${label}</a>`).join("")}
           </div>
+        </div>
+        <div class="stat-center-links">
+          <a href="#/players"><strong>Find a player</strong><small>Search all player profiles</small></a>
+          <a href="#/compare/alltime"><strong>Compare players</strong><small>Career head-to-head</small></a>
+          <a href="#/legacy"><strong>Legacy rankings</strong><small>Career honors and points</small></a>
+          <a href="#/teams"><strong>Team directory</strong><small>Franchise pages</small></a>
         </div>
         <label class="search search--wide">
           ${icon("search")}
@@ -8166,6 +8196,7 @@
     schedule,
     scores,
     stats,
+    players: playerDirectory,
     compare: comparePage,
     awards,
     allflag: allFlagPage,
@@ -9026,6 +9057,12 @@
       if (!knownPlayers().some((n) => n.toLowerCase() === name.toLowerCase())) return;
       document.getElementById("posOff").value = positionOf(name, "receiving");
       document.getElementById("posDef").value = positionOf(name, "defense");
+      return;
+    }
+    if (e.target.id === "directorySearch") {
+      document.getElementById("directoryResults").innerHTML=directoryResults(e.target.value);
+      clearTimeout(directoryAvatarTimer);
+      directoryAvatarTimer=setTimeout(fillAvatars,350);
       return;
     }
     if (e.target.id === "statsSearch") {

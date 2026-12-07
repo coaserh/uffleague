@@ -628,7 +628,7 @@ const LEAGUE = {
         {
           name: "North Division",
           teams: [
-            { name: "Tokyo Tigers", code: "TOK", color: "#f26a1b", color2: "#111111", logo: "logos/tokyo-tigers.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
+            { name: "Lua Lions", code: "LUA", color: "#f26a1b", color2: "#111111", logo: "https://cdn.discordapp.com/emojis/1576735832302161990.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
             { name: "Louisville Lions", code: "LOU", color: "#2c4fa8", color2: "#c9d6f2", logo: "https://cdn.discordapp.com/emojis/1570608971520413706.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
             { name: "Vice City Makos", code: "VCM", color: "#ff2f8e", color2: "#18c7c7", logo: "https://cdn.discordapp.com/emojis/1573396967562813560.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
             { name: "Highridge Huskies", code: "HRH", color: "#4a4e57", color2: "#f2c230", logo: "https://cdn.discordapp.com/emojis/1572003883675422782.png", w: 0, l: 0, pf: 0, pa: 0, streak: "-" },
