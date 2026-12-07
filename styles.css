@@ -1948,7 +1948,7 @@ body.gfx-open { overflow: hidden; }
 
 /* Playoff page: Shanghai at night behind the bracket (United Flag Bowl VII is in Shanghai) */
 body.is-playoff {
-  background: linear-gradient(180deg, rgba(6, 9, 26, .78) 0%, rgba(6, 9, 26, .5) 40%, rgba(6, 9, 26, .35) 70%, rgba(6, 9, 26, .55) 100%), url("gfx/bg-shanghai.jpg") center bottom / cover no-repeat fixed, #070b1e;
+  background: linear-gradient(180deg, rgba(6, 9, 26, .78) 0%, rgba(6, 9, 26, .5) 40%, rgba(6, 9, 26, .35) 70%, rgba(6, 9, 26, .55) 100%), url("https://raw.githubusercontent.com/uffleague/uffleague/9e8905f24b908c93baeca8aa804f32ede827bf41/gfx/bg-shanghai.jpg") center bottom / cover no-repeat fixed, #070b1e;
 }
 body.is-playoff .site-head { border-bottom-color: rgba(255, 255, 255, .08); }
 body.is-playoff .lb-heads, body.is-playoff .bracket-champ { backdrop-filter: blur(4px); }

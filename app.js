@@ -1080,26 +1080,25 @@
   }
 
   function home() {
-    const cands = awardCandidates().some((c) => c.top.length);
     return `
-      <div class="home">
-        ${heroSection()}
-        ${liveSection()}
-        <div class="wrap">
-          ${scoreTicker()}
-          <div class="hx-grid hx-grid--top">
-            <div class="hx-area-rank">${powerRankingsPanel()}</div>
-            <div class="hx-area-news">${newsPanel()}</div>
-            <div class="hx-area-lead">${leadersPanel()}</div>
-          </div>
-          <div class="hx-grid hx-grid--bottom">
-            <div class="hx-area-games">${gamesPanel()}</div>
-            <div class="hx-area-media">${mediaPanel()}</div>
-            <div class="hx-area-moves">${GFX.length ? gfxPanel() : movesPanel()}</div>
-          </div>
-          ${cands ? candidatesSection() : ""}
+      <div class="home uff-dashboard"><div class="wrap dashboard-wrap">
+        <div class="dashboard-heading">
+          <div><span class="league-eyebrow">UNITED FLAG FOOTBALL / SEASON VIII</span>
+          <h1>League Central</h1><p class="muted">The official home of UFF. Season VIII has not started.</p></div>
+          <a class="btn btn-primary" href="#/stats/alltime/QB">Career statistics ${icon("arrowR")}</a>
         </div>
-      </div>`;
+        <div class="dash-shortcuts">
+          ${[["scores","scores","Scores","Game center"],["standings","standings","Standings","Conference tables"],["awards","awards","Awards","Season honors"],["legacy","legacy","Legacy","All-time greatness"]].map(([path,ic,label,sub])=>`<a href="#/${path}" class="dash-shortcut">${icon(ic)}<span><b>${label}</b><small>${sub}</small></span>${icon("arrow","sm")}</a>`).join("")}
+        </div>
+        <div class="dashboard-feature">
+          <div class="dash-hero"><div><span class="league-eyebrow">PRESEASON / 2026</span><h2>SEASON VIII<br>THE NEXT CHAPTER.</h2><p>20 franchises. Two conferences. One champion.</p><a class="btn btn-primary" href="#/teams">Explore teams</a> <a class="btn btn-ghost" href="#/bowls">Past champions</a></div><img src="${LEAGUE.brandLogo}" alt="UFF"></div>
+          <aside class="dashboard-news">${newsPanel()}</aside>
+        </div>
+        <div class="dashboard-section-label"><span>01</span><h2>League center</h2></div>
+        <div class="dashboard-columns"><div>${gamesPanel()}</div><div>${leadersPanel()}</div><div>${powerRankingsPanel()}</div></div>
+        <div class="dashboard-section-label"><span>02</span><h2>Around the league</h2></div>
+        <div class="dashboard-columns dashboard-media"><div>${mediaPanel()}</div><div>${GFX.length ? gfxPanel() : movesPanel()}</div></div>
+      </div></div>`;
   }
 
   function teams() {
@@ -2202,7 +2201,7 @@
   function statsTable(rows) {
     if (!rows.length) {
       return empty(`No ${statsCat.key} stats yet`,
-        statsScope === "season" ? `Season ${LEAGUE.season} stat leaders will show up here.` : "All-time leaders will show up here.");
+        statsScope === "season" ? `Season ${LEAGUE.season} has not started. Official stats will appear after the first game.` : "All-time leaders will show up here.");
     }
     return `
       <div class="card table-card">
@@ -2248,11 +2247,12 @@
       })
       .sort((a, b) => (statsCat.asc ? val(a) - val(b) : val(b) - val(a)) || a.player.localeCompare(b.player))
       .map((r, i) => ({ ...r, rank: i + 1 }));
-    const scopes = [["season", `Season ${LEAGUE.season}`], ["alltime", "All-Time"]];
+    const scopes = [["alltime", "All-Time"], ["season", `Season ${LEAGUE.season} · Preseason`]];
+    const posLabels={QB:"Passing",RB:"Rushing",WR:"Receiving",TE:"Tight Ends",Tackles:"Tackles",DE:"Defensive Ends",DB:"Secondary",LB:"Linebackers"};
     return `
       <div class="wrap">
         <div class="page-head page-head--row">
-          <h1>Stat Leaders</h1>
+          <div><div class="league-eyebrow">UFF / STAT CENTER</div><h1>${posLabels[statsCat.key] || statsCat.key} Stats</h1><p class="muted">${statsScope === "alltime" ? "All-time career leaderboards" : "Preseason · No official games played"}</p></div>
           <div class="segmented" role="tablist">
             ${scopes.map(([k, label]) => `<a href="#/stats/${k}/${statsCat.key}" class="${k === statsScope ? "active" : ""}">${label}</a>`).join("")}
           </div>
@@ -2261,8 +2261,8 @@
           ${icon("search")}
           <input id="statsSearch" type="search" placeholder="Search player or team..." autocomplete="off">
         </label>
-        <div class="filter-row">
-          ${LEAGUE.stats.categories.map((c) => `<a href="#/stats/${statsScope}/${c.key}" class="filter ${c.key === statsCat.key ? "active" : ""}">${c.key}</a>`).join("")}
+        <div class="division-tabs stats-position-tabs">
+          ${LEAGUE.stats.categories.map((c) => `<a href="#/stats/${statsScope}/${c.key}" class="${c.key === statsCat.key ? "active" : ""}">${posLabels[c.key] || c.key}</a>`).join("")}
         </div>
         <div id="statsList">${statsTable(statsRows)}</div>
       </div>`;
@@ -2868,16 +2868,16 @@
   }
 
   function scores() {
-    const weeks = finalWeeks();
-    return `
-      <div class="wrap">
-        ${pageHead("Scores", "Final results from every week.")}
-        ${weeks.length
-          ? weeks.map((wk) => `
-              <h3 class="div-title">${wk.series ? `Series ${wk.series} &middot; ` : ""}Week ${wk.week}</h3>
-              <div class="game-grid game-grid--tight">${wk.games.map(gameCard).join("")}</div>`).join("")
-          : empty("No games played yet", "Game results will appear here once games are played.")}
-      </div>`;
+    const all = finalWeeks();
+    const series = [...new Set(LEAGUE.schedule.map(w=>w.series).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
+    const picked = Number(location.hash.split("/")[2]) || 0;
+    const weeks = picked ? all.filter(w=>w.series===picked) : all;
+    return `<div class="wrap scores-page">
+      <div class="league-eyebrow">SEASON VIII / GAME CENTER</div>
+      ${pageHead("Scores","Season VIII — preseason")}
+      <nav class="division-tabs" aria-label="Score series"><a href="#/scores" class="${!picked?"active":""}">All results</a>${series.map(n=>`<a href="#/scores/${n}" class="${n===picked?"active":""}">Series ${roman(n)}</a>`).join("")}<a href="#/playoff">Playoffs</a><a href="#/bowls">Past bowls</a></nav>
+      ${weeks.length?weeks.map(wk=>`<div class="score-week-head"><h2>${wk.series?`Series ${roman(wk.series)} &middot; `:""}Week ${wk.week}</h2><span>${wk.games.length} final</span></div><div class="game-grid game-grid--tight">${wk.games.map(g=>gameCard(g)).join("")}</div>`).join(""):empty("Season VIII has not started","Scores will appear after the first official game. Explore previous championship results under Past Bowls.")}
+    </div>`;
   }
 
   /* ---------- Series deadlines ---------- */
@@ -8240,7 +8240,7 @@
     lastSection = section;
     if (section === "updates") updatesFilter = UPDATE_TYPES[sub] ? sub : "all";
     if (section === "stats") {
-      statsScope = sub === "alltime" ? "alltime" : "season";
+      statsScope = sub === "season" ? "season" : "alltime";
       const pos = parts[2] && LEAGUE.stats.categories.find((c) => c.key.toLowerCase() === parts[2].toLowerCase());
       if (pos) statsPos = pos.key;
       // #/stats/season/DB/int = ranked by INT; "-yda" = lowest YDA first; none = the tab's usual order
