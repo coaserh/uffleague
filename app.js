@@ -1098,23 +1098,26 @@
     </div>`;
   }
   function home() {
+    const shortcuts=[["scores","scores","Game Center","Scores & box scores"],["stats","stats","Stat Center","Player leaderboards"],["standings","standings","Standings","Conference tables"],["legacy","legacy","Legacy","Career achievements"],["players","user","Players","Find a profile"],["shop","shop","UFF Shop","Official gamepasses"]];
     return `
       <div class="home uff-dashboard"><div class="wrap dashboard-wrap">
         <div class="dashboard-heading">
-          <div><span class="league-eyebrow">UNITED FLAG FOOTBALL / SEASON VIII</span>
-          <h1>League Central</h1><p class="muted">The official home of UFF. Season VIII has not started.</p></div>
-          <a class="btn btn-primary" href="#/stats/alltime/QB">Career statistics ${icon("arrowR")}</a>
+          <div><span class="league-eyebrow">UNITED FLAG FOOTBALL / THE OFFICIAL LEAGUE SITE</span>
+          <h1>LEAGUE CENTRAL<span class="uff-title-dot">.</span></h1></div>
+          <div class="uff-season-indicator"><span class="uff-season-dot"></span> SEASON VIII <small>PRESEASON</small></div>
         </div>
-        <div class="dash-shortcuts">
-          ${[["scores","scores","Scores","Game center"],["standings","standings","Standings","Conference tables"],["awards","awards","Awards","Season honors"],["legacy","legacy","Legacy","All-time greatness"]].map(([path,ic,label,sub])=>`<a href="#/${path}" class="dash-shortcut">${icon(ic)}<span><b>${label}</b><small>${sub}</small></span>${icon("arrow","sm")}</a>`).join("")}
-        </div>
+        ${scoreTicker()}
         <div class="dashboard-feature">
-          <div class="dash-hero"><div><span class="league-eyebrow">PRESEASON / 2026</span><h2>SEASON VIII<br>THE NEXT CHAPTER.</h2><p>${TEAMS.length} franchises. ${confCount} conferences. One champion.</p><a class="btn btn-primary" href="#/teams">Explore teams</a> <a class="btn btn-ghost" href="#/shop">UFF Shop</a> <a class="btn btn-ghost" href="#/bowls">Past champions</a></div><img src="${LEAGUE.brandLogo}" alt="UFF"></div>
+          <div class="dash-hero"><div class="dash-hero-copy"><span class="league-eyebrow">UNITED FLAG FOOTBALL <span class="dash-hero-divider">/</span> 2026</span><h2>SEASON VIII<span class="hero-period">.</span><br><span class="dash-hero-secondary">THE NEXT<br>CHAPTER.</span></h2><p>${TEAMS.length} franchises. ${confCount} conferences. One champion.</p><div class="uff-hero-actions"><a class="btn btn-primary" href="#/teams">Explore teams ${icon("arrowR","sm")}</a><a class="btn btn-ghost" href="#/shop">UFF Shop ${icon("shop","sm")}</a><a class="btn btn-ghost" href="#/bowls">Past champions</a></div></div><div class="dash-hero-art"><span aria-hidden="true" class="hero-viii">VIII</span><img src="${LEAGUE.brandLogo}" alt="UFF"></div></div>
           <aside class="dashboard-news">${newsPanel()}</aside>
         </div>
-        <div class="dashboard-section-label"><span>01</span><h2>League center</h2></div>
+        <div class="uff-team-strip"><div class="uff-team-strip-label"><span>THE LEAGUE</span><strong>${TEAMS.length} FRANCHISES</strong></div><div class="uff-team-strip-logos">${TEAMS.map(t=>`<a href="#/teams/${t.slug}" title="${esc(t.name)}" aria-label="${esc(t.name)}">${teamLogo(t,"md")}</a>`).join("")}</div></div>
+        <div class="dash-shortcuts">
+          ${shortcuts.map(([path,ic,label,sub],i)=>`<a href="#/${path}" class="dash-shortcut"><div class="dash-shortcut-icon">${icon(ic)}</div><span><b>${label}</b><small>${sub}</small></span>${icon("arrow","sm")}</a>`).join("")}
+        </div>
+        <div class="dashboard-section-label"><span>01</span><h2>LEAGUE CENTER</h2></div>
         <div class="dashboard-columns"><div>${gamesPanel()}</div><div>${leadersPanel()}</div><div>${powerRankingsPanel()}</div></div>
-        <div class="dashboard-section-label"><span>02</span><h2>Around the league</h2></div>
+        <div class="dashboard-section-label"><span>02</span><h2>AROUND THE LEAGUE</h2></div>
         <div class="dashboard-columns dashboard-media"><div>${mediaPanel()}</div><div>${GFX.length ? gfxPanel() : movesPanel()}</div></div>
       </div></div>`;
   }
