@@ -6975,10 +6975,55 @@
 
   const roman = (n) => [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((out, [v, s]) => { while (n >= v) { out += s; n -= v; } return out; }, "");
 
+  const VERIFIED_BOWL_HISTORY = {
+  "1": {
+    "champion": "Saskatoon Stampede",
+    "runnerUp": "Columbus Colts",
+    "scoreA": 66,
+    "scoreB": 64
+  },
+  "2": {
+    "champion": "Laredo Longhorns",
+    "runnerUp": "Savannah Raiders",
+    "scoreA": 48,
+    "scoreB": 34
+  },
+  "3": {
+    "champion": "Seattle Skyclaws",
+    "runnerUp": "Shiroishi Samurai",
+    "scoreA": 30,
+    "scoreB": 16
+  },
+  "4": {
+    "champion": "New York Dragons",
+    "runnerUp": "Virginia Venom",
+    "scoreA": 54,
+    "scoreB": 42
+  },
+  "5": {
+    "champion": "Virginia Venom",
+    "runnerUp": "Columbus Colts",
+    "scoreA": 42,
+    "scoreB": 20
+  },
+  "6": {
+    "champion": "Sinaloa Red Devils",
+    "runnerUp": "Salem Snowhawks",
+    "scoreA": 44,
+    "scoreB": 6
+  },
+  "7": {
+    "champion": "Baltimore Bluejays",
+    "runnerUp": "San Jose Scarecrows",
+    "scoreA": 36,
+    "scoreB": 0
+  }
+};
+
   function bowlsPage() {
     const rows = [];
     for (let s = LEAGUE.season; s >= 1; s--) {
-      let b = (SAVED.bowls || {})[s];
+      let b = VERIFIED_BOWL_HISTORY[s] || (SAVED.bowls || {})[s];
       let fromBracket = false;
       if ((!b || !b.champion) && s === LEAGUE.season && bracketFinal()) { b = bracketFinal(); fromBracket = true; }
       if (b && (b.champion || b.runnerUp)) rows.push({ s, ...b, fromBracket });
@@ -6986,7 +7031,7 @@
     return `
       <div class="wrap">
         <div class="page-head">
-          <h1 class="title-icon">${icon("bowl")}Past Bowls</h1>
+          <h1 class="title-icon">${icon("bowl")}Past Champions</h1>
           <p class="muted">Every United Flag Bowl champion.</p>
         </div>
         ${rows.length ? `<div class="bowl-list">${rows.map((b) => `
@@ -7671,7 +7716,7 @@
 
   let bowlDraft = null;
   function bowlsAdminSection() {
-    bowlDraft = bowlDraft || clone(SAVED.bowls || {});
+    bowlDraft = bowlDraft || clone({ ...VERIFIED_BOWL_HISTORY, ...(SAVED.bowls || {}) });
     const seasons = Array.from({ length: LEAGUE.season }, (_, i) => LEAGUE.season - i);
     const val = (s, f) => esc((bowlDraft[s] || {})[f] || "");
     return `
@@ -9133,7 +9178,7 @@
       return;
     }
     if (el.dataset.bowl) {
-      bowlDraft = bowlDraft || clone(SAVED.bowls || {});
+      bowlDraft = bowlDraft || clone({ ...VERIFIED_BOWL_HISTORY, ...(SAVED.bowls || {}) });
       (bowlDraft[el.dataset.bowl] = bowlDraft[el.dataset.bowl] || {})[el.dataset.bowlF] = el.value;
       return;
     }
