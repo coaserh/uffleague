@@ -659,7 +659,7 @@
                 ${p ? logoOr(t, "md") : `<span class="hx-race-icon">${icon("awards")}</span>`}
                 <span class="hx-race-who">
                   <span class="hx-race-name">${p ? esc(p.player) : "Up for grabs"}</span>
-                  <span class="hx-race-sub">${p ? `${t ? esc(t.name) : "Free agent"} &middot; ${fmtPts(p.pts)} pts` : "Race starts Week 1"}</span>
+                  <span class="hx-race-sub">${p ? `${t ? esc(t.name) : "Roster unverified"} &middot; ${fmtPts(p.pts)} pts` : "Race starts Week 1"}</span>
                 </span>
               </a>`;
           }).join("")}
@@ -973,7 +973,7 @@
                 <div class="hx-lead">
                   <span class="hx-lead-rank ${n ? "" : "top"}">${n + 1}</span>
                   <span class="hx-lead-logo">${logoOr(t, "md")}</span>
-                  <span class="hx-lead-who">${playerLink(r.player, "hx-lead-name")}<span class="hx-lead-team">${t ? t.name : "Free agent"}</span></span>
+                  <span class="hx-lead-who">${playerLink(r.player, "hx-lead-name")}<span class="hx-lead-team">${t ? t.name : "Roster unverified"}</span></span>
                   <span class="hx-lead-val">${Math.round(r[HOME_LEADERS[i].f]).toLocaleString()}<small>${HOME_LEADERS[i].unit}</small></span>
                 </div>`;
             }).join("") : `<p class="hx-empty">No ${season ? `Season ${LEAGUE.season} ` : ""}${HOME_LEADERS[i].label.toLowerCase()} stats yet.</p>`}
@@ -1357,7 +1357,7 @@
     const rosterRows = (list) => list.length
       ? `<div class="tp-rows">${list.map((p, i) => `
           <div class="tp-row"><span class="tp-num">${i + 1}</span><span class="tp-name">${playerLink(p)}${staffTag(p)}${offRosterTag(p)}${suspendedTag(p, true)}</span><span class="tp-pos">${posOf(p)}</span></div>`).join("")}</div>`
-      : blank("teams", "", t.disbanded ? "Team disbanded. Everyone on this roster is a free agent now." : "Players show up here once they sign.");
+      : blank("teams", "", t.disbanded ? "Team disbanded. Everyone on this roster is a free agent now." : "Live roster not synchronized. Missing players do not mean an empty roster.");
 
     const nextGame = () => {
       if (!next) return blank("schedule", finals.length ? "Season complete" : "No games scheduled",
@@ -1738,7 +1738,7 @@
     const display = person && person.discord ? String(person.discord).replace(/\s*\(@[^)]*\)\s*/, "").replace(/®/g, "").replace(/^@/, "").trim() : "";
     const nick = [leg && leg.name, display].find((n) => n && n.toLowerCase() !== name.toLowerCase()) || "";
     const susp = suspendedTag(name);
-    const status = susp ? ["Suspended", "bad"] : t ? ["Active", "ok"] : ["Free Agent", "off"];
+    const status = susp ? ["Suspended", "bad"] : t ? ["Active", "ok"] : ["Roster unverified", "off"];
     const careers = heroCareer(name);
     // Team Halls of Fame they're in (data.js teamHof): [[team, positions], ...]
     const me = aliasName(name).toLowerCase();
@@ -1770,7 +1770,7 @@
           ${nick ? `<div class="ph-nick">${esc(nick)}</div>` : ""}
           <h1 class="ph-name${name.length > 16 ? " ph-name--xl" : name.length > 10 ? " ph-name--long" : ""}">${esc(name)}</h1>
           <div class="ph-team">
-            ${t ? `<a href="#/teams/${t.slug}">${teamLogo(t)}<span>${esc(t.name)}</span></a>` : `<span>Free Agent</span>`}
+            ${t ? `<a href="#/teams/${t.slug}">${teamLogo(t)}<span>${esc(t.name)}</span></a>` : `<span>Team not synchronized</span>`}
             ${mains.length ? `<span class="ph-sep">&bull;</span><span title="${esc(pos.join(", "))}">${mains.map((p) => POS_FULL[p] || p).join(" / ")}</span>` : ""}
           </div>
           <div class="ph-actions">
@@ -2222,7 +2222,7 @@
                   <td class="team-col"><strong class="stat-player">${playerLink(r.player)}</strong>${statsScope === "season" ? suspendedTag(r.player, true) : ""}</td>
                   <td class="team-col">${r.t
                     ? `<a href="#/teams/${r.t.slug}" class="team-cell">${teamLogo(r.t)}<span>${r.team}</span></a>`
-                    : `<span class="team-cell"><img class="team-logo" src="${LEAGUE.brandLogo}" alt=""><span>UFF</span></span>`}</td>
+                    : `<span class="team-cell"><img class="team-logo" src="${LEAGUE.brandLogo}" alt=""><span>Team unverified</span></span>`}</td>
                   ${statsCat.columns.map(([k]) => `<td class="${k === statsCat.sort ? "sorted" : ""}">${
                     r[k] == null ? "&mdash;" : typeof r[k] === "number" ? r[k].toLocaleString() : r[k]}</td>`).join("")}
                 </tr>`).join("")}
@@ -2301,7 +2301,7 @@
       <div class="combo-opt ${p.name === selected ? "selected" : ""}" role="option" aria-selected="${p.name === selected}" data-combo-opt="${esc(p.name)}">
         ${p.team ? teamLogo(p.team) : `<img class="team-logo" src="${LEAGUE.brandLogo}" alt="">`}
         <span class="combo-name">${esc(p.name)}</span>
-        <span class="combo-team">${p.team ? esc(p.team.name) : "Free agent"}</span>
+        <span class="combo-team">${p.team ? esc(p.team.name) : "Roster unverified"}</span>
         <span class="combo-check">${p.name === selected ? "&#10003;" : ""}</span>
       </div>`).join("") + (hits.length > COMBO_MAX ? `<div class="combo-empty">${hits.length - COMBO_MAX} more &middot; keep typing to narrow it down</div>` : "");
   }
@@ -2376,7 +2376,7 @@
             <div class="card cmp-card ${winner === s ? "win" : ""}">
               <a class="cmp-who" href="#/players/${encodeURIComponent(s.name)}">
                 ${s.team ? teamLogo(s.team, "lg") : `<img class="team-logo lg" src="${LEAGUE.brandLogo}" alt="">`}
-                <span><span class="cmp-name">${esc(s.name)}</span><span class="muted small">${s.team ? s.team.name : "Free agent"}</span></span>
+                <span><span class="cmp-name">${esc(s.name)}</span><span class="muted small">${s.team ? s.team.name : "Roster unverified"}</span></span>
               </a>
               <div class="cmp-rating">
                 <span class="eyebrow">${scopeLabel} rating (FPTS)</span>
@@ -2481,7 +2481,7 @@
   function standings() {
     return `
       <div class="wrap">
-        ${pageHead("Standings", `${LEAGUE.year} regular season`)}
+        ${pageHead("Standings", `Season ${LEAGUE.season} · Preseason — no games played`)}
         ${LEAGUE.conferences.map((c) => `
           <section class="conf-block">
             <h2 class="conf-title">${c.name}</h2>
@@ -2499,7 +2499,7 @@
                     <tbody>
                       ${[...d.teams].sort(standingSort).map((t, i) => `
                         <tr>
-                          <td class="rank">${i + 1}</td>
+                          <td class="rank">${d.teams.some(x=>x.w+x.l) ? i + 1 : "&mdash;"}</td>
                           <td class="team-col">
                             <a href="#/teams/${slug(t.name)}" class="team-cell">${teamLogo(t)}<span>${t.name}</span>${disbandedTag(t)}</a>
                           </td>
