@@ -1,5 +1,6 @@
 (async function () {
   const ICONS = {
+    shop: '<path d="M4 8h16l-1 13H5L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/>',
     home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
     teams: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.8c1.7.8 2.7 2.5 3 5.2"/>',
     schedule: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
@@ -56,7 +57,8 @@
     { path: "bowls", label: "Past Bowls", icon: "bowl" },
     { path: "legacy", label: "Legacy", icon: "legacy", top: true },
     { path: "build", label: "Build a Team", icon: "dice", top: true },
-    { path: "records", label: "Records", icon: "records" }
+    { path: "records", label: "Records", icon: "records" },
+    { path: "shop", label: "Shop", icon: "shop", top: true }
   ];
   // Accounts, UFF Predictions, parlays and rewards. On the live site they're on the Worker (worker/src/predictions.js);
   // opened from this computer (npm run predictions), on the local server instead. SITE_ACCOUNTS = false hides them all.
@@ -1080,6 +1082,21 @@
       </div>`;
   }
 
+  const SHOP_ITEMS = [
+    {name:"Headless Gamepass",theme:"silver",image:"shop/headless.avif",url:"https://www.roblox.com/game-pass/2096404976/Headless-Gamepass",label:"HEADLESS",number:"01"},
+    {name:"VIP V2",theme:"gold",image:"shop/vip.avif",url:"https://www.roblox.com/game-pass/2092255048/VIP-V2",label:"VIP",number:"02"}
+  ];
+  function shopPage() {
+    return `<div class="wrap uff-shop">
+      <div class="shop-hero"><div class="shop-hero-text"><div class="shop-kicker">UNITED FLAG FOOTBALL / OFFICIAL STORE</div><h1>THE UFF<br><span>SHOP.</span></h1><p>Explore the league's gamepasses. Select a pass to see the latest price and details directly on Roblox.</p><div class="shop-hero-meta"><span>02 GAMEPASSES</span><span>ROBLOX CHECKOUT</span></div></div><img src="${LEAGUE.brandLogo}" alt="" class="shop-hero-logo"></div>
+      <div class="shop-section-head"><div><span class="league-eyebrow">THE COLLECTION</span><h2>Gamepasses</h2></div><span class="muted small">${SHOP_ITEMS.length} items</span></div>
+      <div class="shop-grid">${SHOP_ITEMS.map(p=>`<article class="shop-product shop-product--${p.theme}">
+        <div class="shop-product-art"><div class="shop-item-meta"><span>UFF / GAMEPASS</span><span>${p.number}</span></div><div class="shop-art-word" aria-hidden="true">${p.label}</div><img src="${p.image}" alt="${p.name} badge" width="200" height="200"><div class="shop-item-bottom"><span>ROBLOX GAMEPASS</span></div></div>
+        <div class="shop-product-info"><h3>${p.name}</h3><p>View the current price and gamepass details on Roblox.</p><a class="shop-buy" href="${p.url}" target="_blank" rel="noopener noreferrer">View on Roblox ${icon("arrowR","sm")}</a></div>
+      </article>`).join("")}</div>
+      <div class="shop-checkout"><span class="shop-checkout-icon">${icon("shield")}</span><div><strong>Purchases are completed on Roblox.</strong><p>This site does not collect payment information or Roblox passwords. Check the gamepass description and price before purchasing.</p></div></div>
+    </div>`;
+  }
   function home() {
     return `
       <div class="home uff-dashboard"><div class="wrap dashboard-wrap">
@@ -1092,7 +1109,7 @@
           ${[["scores","scores","Scores","Game center"],["standings","standings","Standings","Conference tables"],["awards","awards","Awards","Season honors"],["legacy","legacy","Legacy","All-time greatness"]].map(([path,ic,label,sub])=>`<a href="#/${path}" class="dash-shortcut">${icon(ic)}<span><b>${label}</b><small>${sub}</small></span>${icon("arrow","sm")}</a>`).join("")}
         </div>
         <div class="dashboard-feature">
-          <div class="dash-hero"><div><span class="league-eyebrow">PRESEASON / 2026</span><h2>SEASON VIII<br>THE NEXT CHAPTER.</h2><p>${TEAMS.length} franchises. ${confCount} conferences. One champion.</p><a class="btn btn-primary" href="#/teams">Explore teams</a> <a class="btn btn-ghost" href="#/bowls">Past champions</a></div><img src="${LEAGUE.brandLogo}" alt="UFF"></div>
+          <div class="dash-hero"><div><span class="league-eyebrow">PRESEASON / 2026</span><h2>SEASON VIII<br>THE NEXT CHAPTER.</h2><p>${TEAMS.length} franchises. ${confCount} conferences. One champion.</p><a class="btn btn-primary" href="#/teams">Explore teams</a> <a class="btn btn-ghost" href="#/shop">UFF Shop</a> <a class="btn btn-ghost" href="#/bowls">Past champions</a></div><img src="${LEAGUE.brandLogo}" alt="UFF"></div>
           <aside class="dashboard-news">${newsPanel()}</aside>
         </div>
         <div class="dashboard-section-label"><span>01</span><h2>League center</h2></div>
@@ -8206,6 +8223,7 @@
 
   const ROUTES = {
     "": home,
+    shop: shopPage,
     teams,
     standings,
     schedule,
@@ -8308,6 +8326,7 @@
     app.innerHTML = page();
     fillAvatars();
     document.body.classList.toggle("is-home", page === home);
+    document.body.classList.toggle("is-shop", section === "shop");
     document.body.classList.toggle("is-playoff", page === playoffPage); // UFB VII is in Shanghai: its skyline behind the bracket
     [nav, topnav].forEach((list) => list.querySelectorAll("a").forEach((a) =>
       a.classList.toggle("active", a.dataset.path === (section || ""))
