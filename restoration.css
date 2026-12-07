@@ -232,3 +232,41 @@ table.standings tr:hover td{background:#e9eff8}
 @media(max-width:1050px){.dash-hero{min-height:380px}}
 @media(max-width:700px){.site-head-in{height:66px}.dash-hero{min-height:320px;border-radius:10px}.dash-hero h2{font-size:clamp(40px,10vw,62px)!important}.dash-shortcut{min-height:80px;padding:10px}.dash-shortcut-icon{flex-basis:34px;height:34px;border-radius:7px}.uff-team-strip{padding:10px}.uff-team-strip-logos img{width:32px;height:32px}.dashboard-section-label{margin-top:24px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}.dash-shortcut:hover{transform:none}}
+
+
+/* UFF editorial identity */
+.restore-banner{display:none!important}
+body,body.is-home{background:#f0f2f6}
+.site-head,body.is-home .site-head{background:#090f1b;border-bottom:3px solid #d71f40}
+.site-head .brand img{filter:drop-shadow(0 3px 7px #0005)}
+.dashboard-heading{padding:8px 0 14px;border-bottom:1px solid #cdd5e0}
+.dashboard-heading h1{font-size:clamp(42px,5vw,66px)}
+.dash-hero{background:radial-gradient(ellipse at 80% 35%,#48648c66,transparent 50%),repeating-linear-gradient(90deg,transparent 0 99px,#ffffff0b 100px,transparent 101px 200px),linear-gradient(115deg,#080d17 0%,#14243d 64%,#60152c 100%);border-radius:8px;min-height:410px}
+.dash-hero:after{content:"";position:absolute;bottom:0;right:0;width:44%;height:8px;background:#e42643;transform:skewX(-35deg);transform-origin:bottom right;pointer-events:none}
+.dash-hero-art .hero-viii{font-size:clamp(170px,25vw,340px)}
+.uff-season-indicator{background:#fff;color:#14243e;border:1px solid #cbd4e0;border-left:4px solid #d71f40}
+.uff-season-indicator small{color:#52627b}
+.uff-team-strip{background:#101a2c;border-radius:8px}
+.uff-team-strip-logos a:hover{background:#ffffff20;transform:translateY(-1px)}
+.dash-shortcut{border-radius:8px;border-top:3px solid #233956;min-height:88px}
+.dash-shortcut[href="#/shop"]{border-top-color:#c91d37}
+.home .hx-panel{border-radius:8px}
+.home .hx-head{background:#111c2f;border-bottom:3px solid #c91d37}
+.dashboard-section-label{border-bottom:2px solid #17263e}
+.page-head{padding-top:12px;padding-bottom:12px}
+.page-head h1{font-size:clamp(36px,4.6vw,58px)}
+.directory-card,.team-card,.stat-center-links a{transition:border-color .18s,box-shadow .18s}
+.directory-card:hover,.team-card:hover,.stat-center-links a:hover{border-color:#bf1735;box-shadow:0 8px 22px #14243e16}
+.bowl-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.bowl-card{overflow:hidden;border-radius:10px;background:#fff;border:1px solid #ccd5e2}
+.bowl-card .bowl-head{background:#111d31;color:#fff;border-bottom:3px solid #c91d37;padding:16px}
+.bowl-card .bowl-name{font-family:Oswald,sans-serif;font-size:21px;letter-spacing:.02em;color:white}
+.bowl-card .bowl-head .pill{background:#ffffff18;color:white;border-color:#ffffff30}
+.bowl-card .bowl-body{padding:24px 12px;min-height:180px}
+.bowl-card .bowl-score{font-family:Oswald,sans-serif;font-weight:700;font-size:clamp(24px,3vw,42px);color:#12243e;white-space:nowrap}
+.bowl-card .bowl-side--win .eyebrow{color:#a81731;font-weight:800}
+.bowl-card .team-cell{overflow-wrap:anywhere;white-space:normal}
+.bowl-card .bowl-side{min-width:0}
+@media(max-width:900px){.bowl-list{grid-template-columns:1fr}}
+@media(max-width:700px){.dash-hero{min-height:330px}.dashboard-heading{padding-top:0}.bowl-card .bowl-body{padding:16px 8px}.bowl-card .bowl-name{font-size:18px}.bowl-card .bowl-score{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.directory-card,.team-card,.stat-center-links a{transition:none}.uff-team-strip-logos a:hover{transform:none}}
